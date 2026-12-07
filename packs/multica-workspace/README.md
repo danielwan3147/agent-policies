@@ -94,3 +94,54 @@ bash /opt/agent-policies/tests/run-tests.sh
   1. **Do not rewrite all 37 agents at once.** Start with 1–2 skill-heavy agents (e.g., `Google-Drive-Upload-Agent`): have `Agent & Skill Governor` submit a Change Plan -> you approve -> slim prompts down to role definition + skill triggers.
   2. To activate **Skill Receipt Gates** (e.g., blocking Drive uploads until `gdrive-python-preflight` runs), update the preflight Skill script to call `policy_write_receipt gdrive-preflight`, then set `POLICY_ENFORCE_SKILL_GATES=1` on that Runtime.
   3. Roll out remaining agents in batches (Governor's own instructions remain human-applied).
+
+---
+
+## 4. 給 `Agent & Skill Governor` 嘅直接指令範本 / Ready-to-Paste Prompts for `Agent & Skill Governor`
+
+> **前提 / Prerequisite**：請先完成上面 Step 1–3（確認 Runtime Hooks 已生效，且你已**人手**將 `workspace-general-v12` 貼入 Multica UI），再開新 Chat 貼入以下指令。
+> Complete Steps 1–3 first (runtime hooks verified + `workspace-general-v12` manually pasted into Multica UI), then open a new chat with `Agent & Skill Governor` and paste Prompt 1.
+
+### Prompt 1（第一階段：Pilot 測試 2–3 隻 Agent -> 等你 Approve -> 驗證） / Phase 1: Pilot Batch (2–3 Agents)
+
+````markdown
+Load the current live workspace policy (`multica workspace get --output json`) first and confirm we are on `workspace-general-v12` (backed by the external `agent-policies` hooks and on-demand policy router).
+
+### Goal
+We want to slim down agent system prompts across this workspace to eliminate context dilution, now that workspace-wide guardrails and detailed policies are handled by `workspace-general-v12` + runtime Lifecycle Hooks (`danielwan3147/agent-policies`).
+
+### Phased Rollout Rule (Pilot First — DO NOT edit all agents at once)
+1. **Audit & Inventory**: List all agents in this workspace, their current prompt line counts, and group them into rollout batches (Pilot Batch 1 + subsequent batches of ~5–8 agents).
+2. **Draft Pilot Batch 1 ONLY (2–3 representative agents)**:
+   - Pick 2–3 representative agents for the pilot (e.g., `Compliance-Agent` and 1–2 skill-heavy Codex agents such as `Google-Drive-Upload-Agent` or `Blog-Writing-Agent-Codex`).
+   - Do **NOT** modify workspace policy or your own Governor instructions (both remain human-applied only; if your own prompt needs slimming later, provide a clearly labeled human-applied draft separately).
+3. **Slimming Rules for Every Revised Agent Prompt**:
+   - **KEEP**: The approved `multica workspace get --output json` policy loader, concise role identity, strict specialist boundaries, and a compact Assigned Skills trigger table.
+   - **REMOVE**: Duplicated copies of workspace-wide rules (handover templates, Drive archival rules, GitHub backup procedures, generic safety prose) that are now covered by `workspace-general-v12` + on-demand policies + deterministic hooks.
+   - **FIX**: Replace any outdated fixed rule numbers (e.g., "General Context Rule 5") with policy section/file names from `workspace-general-v12`.
+   - **VERIFY**: Preserve all specialist-only rules and never drop required skill names or human-only policy boundaries.
+4. **Deliverable Now (PLAN ONLY — DO NOT APPLY YET)**:
+   - Post the full **CHANGE PLAN** for **Pilot Batch 1 only**, including:
+     - Batch plan for the full workspace
+     - Before/after line counts for each Pilot agent
+     - Exact full proposed Markdown prompt for each Pilot agent
+     - Self-audit checklist results & risks
+     - Suggested smoke-test cases I should run on the Pilot agents after applying
+   - Stop and wait for my explicit `approve` before applying Pilot Batch 1. Do not draft or apply Batch 2+ until I confirm Pilot Batch 1 passed testing.
+````
+
+### Prompt 2（第二階段：Pilot 通過後，分批推去其餘全部 Agent） / Phase 2: Rollout Remaining Agents in Batches
+
+*(Pilot 測試無問題後，喺同一個 Chat 貼入以下指令 / Paste in the same chat once Pilot Batch 1 passes testing)*
+
+````markdown
+Pilot Batch 1 testing passed. Let's roll out the same slimming pattern to the remaining workspace agents.
+
+### Next Steps
+1. Proceed **one batch at a time** (5–8 agents per batch) in the order from your inventory.
+2. For each batch, post a complete **CHANGE PLAN** (before/after line counts, full proposed prompts, self-audit) and wait for my explicit `approve` before applying via `multica agent CLI`.
+3. After each approved batch is applied and verified, preserve the exact snapshots and dispatch backup to `GitHub-Version-Manager` under standing authorization, reporting applied changes and backup dispatch status separately.
+4. Skip your own Governor instructions during CLI apply—at the very end, output a clearly labeled **human-applied draft** for your own instructions if any slimming is recommended.
+
+Start by posting the CHANGE PLAN for **Batch 2**.
+````
