@@ -1,0 +1,20 @@
+# Example docker-compose override for containerized Agent Runtimes (NOT needed on a web-only Multica host).
+# Mounts /opt/agent-policies read-only (:ro) so containerized agents cannot modify or delete their own guardrails.
+#
+# Quick preflight on your runtime container:
+#   docker exec <runtime-container> which bash python3
+
+services:
+  agent-runtime:
+    volumes:
+      # 1. Read-only bind mount of agent-policies (Host `git pull` updates container hooks instantly!)
+      - /opt/agent-policies:/opt/agent-policies:ro
+      # 2. Persist/mount CLI hook configs generated via `install.sh --scope=user --runtime-policies-dir=/opt/agent-policies`
+      # Adjust `/root` to `/home/node` or your container user's $HOME as needed.
+      - /opt/agent-configs/claude:/root/.claude
+      - /opt/agent-configs/codex:/root/.codex
+    environment:
+      - AGENT_POLICIES_DIR=/opt/agent-policies
+      - POLICY_PACKS=multica-workspace
+      # Enable after Skills are updated to emit receipts (Step 4):
+      - POLICY_ENFORCE_SKILL_GATES=0
